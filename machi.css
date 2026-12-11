@@ -84,10 +84,6 @@ h2 { flex: 1 1 520px; max-width: 760px; font-weight: 600; font-size: clamp(30px,
 .steps li:hover .icon { transform: translateY(-3px); }
 .steps h3 { font-size: 19px; font-weight: 600; margin-top: 4px; }
 .steps p { font-size: 15px; color: var(--soft); }
-.includes { margin-top: 48px; padding: clamp(24px, 3vw, 32px); background: var(--panel); display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: baseline; }
-.includes h3 { font-size: 15px; font-weight: 600; flex: 0 0 auto; }
-.includes ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 32px; font-size: 15px; color: var(--soft); }
-.includes li::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--accent); margin-right: 10px; vertical-align: 3px; }
 
 .principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 32px; }
 .principles div { display: flex; flex-direction: column; gap: 8px; }
@@ -98,6 +94,12 @@ h2 { flex: 1 1 520px; max-width: 760px; font-weight: 600; font-size: clamp(30px,
 .cta h2 { max-width: 820px; }
 .cta p { font-size: 17px; color: var(--soft); }
 .foot { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; padding-block: 28px 40px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+
+.evidence { margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.evidence div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 18px; background: var(--panel); font-size: 14px; }
+.evidence div.on { background: var(--ink); color: var(--bg); }
+.evidence code { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.evidence div.on code { color: #e8c98f; }
 
 /* request flow */
 .flows { display: grid; gap: 16px; }

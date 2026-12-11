@@ -109,20 +109,17 @@
       <li><canvas class="icon" data-icon="fix" width="16" height="16" aria-hidden="true"></canvas><h3>Fix</h3><p>Writes the smallest change that closes it, and checks it against rules your team sets.</p></li>
       <li><canvas class="icon" data-icon="approve" width="16" height="16" aria-hidden="true"></canvas><h3>You approve</h3><p>Opens a pull request with the evidence. Someone on your team decides and merges.</p></li>
     </ol>
-    <div class="includes">
-      <h3>Every pull request shows</h3>
-      <ul>
-        <li>Proof that the leak was real</li>
-        <li>The fix, kept as small as possible</li>
-        <li>The checks it passed</li>
-        <li>What it didn't check</li>
-      </ul>
+    <div class="evidence">
+      <div><span>Leak shown before the fix</span><code>reproduced</code></div>
+      <div class="on"><span>Fix passes your frozen test</span><code>tested</code></div>
+      <div><span>Other callers of the lookup</span><code>inconclusive</code></div>
+      <div><span>Merge</span><code>waiting for you</code></div>
     </div>
   </section>
 
   <section class="block principles reveal">
     <div><h3>Built for agent speed</h3><p>Checks run on every change, so security never becomes the bottleneck.</p></div>
-    <div><h3>Evidence, not promises</h3><p>We never call code "secure". We show what was checked and how.</p></div>
+    <div><h3>We show our work</h3><p>We never call code "secure". Each fix lists what was checked and how.</p></div>
     <div><h3>People decide</h3><p>Only the repositories you choose, and nothing merges without your team.</p></div>
   </section>
 
