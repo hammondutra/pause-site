@@ -74,18 +74,28 @@
       <h2>One missing check, and a valid request returns someone else's data.</h2>
       <p>Most products keep every customer's data in one database, separated by a tenant ID. The check is easy to miss, and nothing looks broken when it is.</p>
     </div>
-    <div class="tabs" role="tablist" aria-label="Request flow">
-      <button type="button" role="tab" id="tab-without" aria-selected="true" aria-controls="leak" data-state="before">Without p.ause</button>
-      <button type="button" role="tab" id="tab-with" aria-selected="false" aria-controls="leak" data-state="after" tabindex="-1">With p.ause</button>
+    <div class="flows">
+      <figure class="flow bad">
+        <figcaption><span class="tag">Leaks</span>Without a tenant check</figcaption>
+        <div class="track">
+          <div class="node"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas><span>Customer at company A</span></div>
+          <div class="wire w1"><code class="msg out">GET /invoices/42</code><span class="line"><i></i></span><code class="msg back hot">200 &middot; Company B&rsquo;s invoice</code></div>
+          <div class="node"><canvas data-sprite="api" width="16" height="16" aria-hidden="true"></canvas><span>Your API</span></div>
+          <div class="wire w2"><code class="msg out">where id = 42</code><span class="line"><i></i></span><code class="msg back">B&rsquo;s row</code></div>
+          <div class="node"><canvas data-sprite="db" width="16" height="16" aria-hidden="true"></canvas><span>Shared database</span></div>
+        </div>
+      </figure>
+      <figure class="flow good">
+        <figcaption><span class="tag">Fixed</span>With p.ause</figcaption>
+        <div class="track">
+          <div class="node"><canvas data-sprite="user" width="16" height="16" aria-hidden="true"></canvas><span>Customer at company A</span></div>
+          <div class="wire w1"><code class="msg out">GET /invoices/42</code><span class="line"><i></i></span><code class="msg back cool">404 &middot; Not found</code></div>
+          <div class="node"><canvas data-sprite="api-check" width="16" height="16" aria-hidden="true"></canvas><span>Your API</span></div>
+          <div class="wire w2"><code class="msg out">where id = 42 and tenant = A</code><span class="line"><i></i></span><code class="msg back">no match</code></div>
+          <div class="node"><canvas data-sprite="db" width="16" height="16" aria-hidden="true"></canvas><span>Shared database</span></div>
+        </div>
+      </figure>
     </div>
-    <figure class="leak" id="leak" role="tabpanel" aria-labelledby="tab-without">
-      <canvas id="leakmap" width="120" height="40" role="img" aria-label="A customer at company A asks your API for an invoice. The API returns an invoice that belongs to company B."></canvas>
-      <figcaption class="cols">
-        <span>Customer at company A</span>
-        <span>Your API</span>
-        <span>Your database <i class="sw a" title="Company A"></i><i class="sw b" title="Company B"></i></span>
-      </figcaption>
-    </figure>
   </section>
 
   <section id="how" class="block reveal">

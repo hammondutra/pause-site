@@ -8,6 +8,8 @@
   --accent: #a8553f;
   --a: #4f6d7a;
   --b: #c8743f;
+  --ok: #5f8a4e;
+  --hot: #b5523a;
   --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --pad: clamp(20px, 5vw, 64px);
@@ -75,15 +77,6 @@ h2 { flex: 1 1 520px; max-width: 760px; font-weight: 600; font-size: clamp(30px,
 .stat a { margin-top: auto; font-size: 13px; color: var(--muted); }
 .stat a:hover { color: var(--ink); }
 
-.tabs { display: inline-flex; border: 1px solid var(--ink); margin-bottom: 20px; }
-.tabs button { font: inherit; font-size: 14px; background: transparent; color: var(--ink); border: 0; min-height: 44px; padding: 0 18px; cursor: pointer; transition: background .2s, color .2s; }
-.tabs button + button { border-left: 1px solid var(--ink); }
-.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
-.tabs button:not([aria-selected="true"]):hover { background: var(--panel); }
-.leak canvas { width: 100%; height: auto; aspect-ratio: 120 / 40; background: #f6e3c4; }
-.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; font-size: 13px; color: var(--muted); text-align: center; }
-.sw { display: inline-block; width: 10px; height: 10px; margin-left: 6px; vertical-align: 0; }
-.sw.a { background: var(--a); } .sw.b { background: var(--b); margin-left: 3px; }
 
 .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 28px 24px; }
 .steps li { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 2px solid var(--ink); }
@@ -106,6 +99,76 @@ h2 { flex: 1 1 520px; max-width: 760px; font-weight: 600; font-size: clamp(30px,
 .cta p { font-size: 17px; color: var(--soft); }
 .foot { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; padding-block: 28px 40px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
 
+/* request flow */
+.flows { display: grid; gap: 16px; }
+.flow { border: 1px solid var(--rule); background: var(--panel); padding: clamp(18px, 3vw, 28px); }
+.flow figcaption { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; font-size: 15px; font-weight: 600; }
+.tag { font: 600 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 6px 8px; color: #fff; }
+.bad .tag { background: var(--hot); }
+.good .tag { background: var(--ok); }
+.track { display: grid; grid-template-columns: 112px minmax(0, 1fr) 112px minmax(0, 1fr) 112px; align-items: center; }
+.node { display: grid; justify-items: center; gap: 8px; text-align: center; font-size: 13px; line-height: 1.35; color: var(--soft); }
+.node canvas { width: 48px; height: 48px; }
+.wire { display: grid; justify-items: center; gap: 6px; padding-inline: 10px; }
+.msg { font: 12.5px/1.3 var(--mono); color: var(--ink); padding: 3px 6px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.msg.out::after { content: " \2192"; color: var(--muted); }
+.msg.back::before { content: "\2190\00a0"; color: var(--muted); }
+.msg.hot { color: #fff; background: var(--hot); }
+.msg.cool { color: #fff; background: var(--ok); }
+.msg.hot::before, .msg.cool::before { color: inherit; opacity: .75; }
+.line { position: relative; width: 100%; height: 2px; background: var(--rule); }
+.line i { position: absolute; top: -2px; left: 0; width: 6px; height: 6px; background: var(--ink); opacity: 0; }
+.bad .wire { --ret: var(--b); }
+.good .w1 { --ret: var(--ok); }
+.good .w2 { --ret: var(--muted); }
+.run .w1 .line i { animation: w1 5s linear infinite; }
+.run .w2 .line i { animation: w2 5s linear infinite; }
+@keyframes w1 {
+  0% { left: 0; opacity: 1; background: var(--ink); }
+  22% { left: calc(100% - 6px); opacity: 1; background: var(--ink); }
+  23%, 77% { left: calc(100% - 6px); opacity: 0; background: var(--ret); }
+  78% { left: calc(100% - 6px); opacity: 1; background: var(--ret); }
+  100% { left: 0; opacity: 1; background: var(--ret); }
+}
+@keyframes w2 {
+  0%, 24% { left: 0; opacity: 0; background: var(--ink); }
+  25% { left: 0; opacity: 1; background: var(--ink); }
+  48% { left: calc(100% - 6px); opacity: 1; background: var(--ink); }
+  49.99% { left: calc(100% - 6px); opacity: 1; background: var(--ink); }
+  50% { left: calc(100% - 6px); opacity: 1; background: var(--ret); }
+  75% { left: 0; opacity: 1; background: var(--ret); }
+  76%, 100% { left: 0; opacity: 0; background: var(--ret); }
+}
+@media (max-width: 860px) {
+  .track { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; }
+  .wire { padding: 6px 0; }
+  .line { width: 2px; height: 28px; }
+  .line i { top: 0; left: -2px; }
+  .msg.out::after { content: " \2193"; }
+  .msg.back::before { content: "\2191\00a0"; }
+  .msg { white-space: normal; text-align: center; }
+  .run .w1 .line i { animation-name: v1; }
+  .run .w2 .line i { animation-name: v2; }
+}
+@media (min-width: 600px) and (max-width: 860px) {
+  .flows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@keyframes v1 {
+  0% { top: 0; opacity: 1; background: var(--ink); }
+  22% { top: calc(100% - 6px); opacity: 1; background: var(--ink); }
+  23%, 77% { top: calc(100% - 6px); opacity: 0; background: var(--ret); }
+  78% { top: calc(100% - 6px); opacity: 1; background: var(--ret); }
+  100% { top: 0; opacity: 1; background: var(--ret); }
+}
+@keyframes v2 {
+  0%, 24% { top: 0; opacity: 0; background: var(--ink); }
+  25% { top: 0; opacity: 1; background: var(--ink); }
+  49.99% { top: calc(100% - 6px); opacity: 1; background: var(--ink); }
+  50% { top: calc(100% - 6px); opacity: 1; background: var(--ret); }
+  75% { top: 0; opacity: 1; background: var(--ret); }
+  76%, 100% { top: 0; opacity: 0; background: var(--ret); }
+}
+
 /* reveal on scroll */
 .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
 .js .reveal.in { opacity: 1; transform: none; }
@@ -119,8 +182,6 @@ h2 { flex: 1 1 520px; max-width: 760px; font-weight: 600; font-size: clamp(30px,
   .nav-cta { margin-top: 16px; text-align: center; border-bottom: 1px solid var(--ink) !important; }
   .scene { overflow: hidden; }
   .scene canvas { width: 180%; max-width: none; margin-left: -9%; }
-  .cols { font-size: 11px; }
-  .sw { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

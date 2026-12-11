@@ -142,71 +142,41 @@
   }
 
   /* ---------- the request flow ---------- */
-  const A = '#4f6d7a', B = '#c8743f', GATE = '#6b8f5a';
-  const leakGrid = (state) => {
-    const g = makeGrid(120, 40);
-    const { set, rect, sprite } = painter(g);
-    rect(0, 0, 120, 30, '#f6e3c4'); rect(0, 30, 120, 10, '#e9d7b8');
-    for (let j = 0; j < 5; j++) rect(10 - j, 8 + j, 8 + j * 2, 1, A);
-    rect(6, 13, 16, 15, '#eadcc3'); rect(9, 16, 3, 3, '#9fb4bd'); rect(16, 16, 3, 3, '#9fb4bd'); rect(12, 21, 4, 7, '#6b4a3a');
-    sprite(26, 20, ['.hh.', '.ff.', 'bbbb', 'bbbb', '.bb.', '.l.l', '.l.l'], { h: '#2f2622', f: '#f0c9a8', b: A, l: '#3b2f2f' });
-    rect(52, 10, 16, 20, '#3b2f2f');
-    for (const y of [12, 17, 22]) rect(54, y, 12, 3, '#5e4f4a');
-    set(64, 13, '#8fd0a6'); set(64, 18, '#8fd0a6'); set(64, 23, '#e8c98f'); rect(50, 29, 20, 1, '#5e4f4a');
-    if (state === 'after') { rect(70, 9, 2, 22, GATE); rect(69, 8, 4, 1, GATE); }
-    rect(88, 6, 24, 24, '#e6dccb'); rect(88, 6, 24, 1, '#c9b79a'); rect(88, 29, 24, 1, '#c9b79a');
-    [[9, A], [13, A], [17, A], [21, B], [25, B]].forEach(([y, c]) => rect(90, y, 20, 3, c));
-    return g;
+  const A = '#4f6d7a', B = '#c8743f', OK = '#5f8a4e', INK = '#3b2f2f';
+  const NODES = {
+    user: ({ rect, set }) => {
+      rect(5, 1, 6, 2, '#2f2622'); rect(4, 2, 8, 2, '#2f2622');
+      rect(5, 4, 6, 4, '#f0c9a8'); set(6, 5, INK); set(9, 5, INK);
+      rect(6, 8, 4, 1, '#e2b592');
+      rect(3, 9, 10, 6, A); rect(2, 10, 1, 5, A); rect(13, 10, 1, 5, A);
+      rect(7, 9, 2, 2, '#f4ead8');
+    },
+    api: ({ rect, set }) => {
+      rect(2, 1, 12, 14, INK);
+      for (const y of [3, 7, 11]) { rect(4, y, 8, 2, '#5e4f4a'); set(10, y, '#8fd0a6'); }
+    },
+    'api-check': (p) => {
+      NODES.api(p);
+      const { rect } = p;
+      rect(8, 6, 8, 10, '#f4ead8');
+      rect(11, 7, 3, 1, OK); rect(10, 8, 1, 3, OK); rect(14, 8, 1, 3, OK);
+      rect(9, 10, 7, 5, OK); rect(12, 12, 1, 2, '#f4ead8');
+    },
+    db: ({ rect }) => {
+      rect(3, 1, 10, 1, INK); rect(2, 2, 12, 13, INK); rect(3, 15, 10, 1, INK);
+      [[3, A], [6, A], [9, B], [12, B]].forEach(([y, c]) => rect(3, y, 10, 2, c));
+    }
   };
-  const along = (pts, k) => {
-    const f = Math.min(pts.length - 1 - 1e-6, k * (pts.length - 1)), i = Math.floor(f), u = f - i;
-    return [Math.round(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u), Math.round(pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u)];
-  };
-  const X = ['x...x', '.x.x.', '..x..', '.x.x.', 'x...x'];
+  document.querySelectorAll('canvas[data-sprite]').forEach((c) => {
+    const g = makeGrid(16, 16);
+    NODES[c.dataset.sprite](painter(g));
+    paint(c.getContext('2d'), g);
+  });
 
-  const leak = document.getElementById('leakmap');
-  if (leak) {
-    const ctx = leak.getContext('2d');
-    let state = 'before';
-    let base = toCanvas(120, 40, leakGrid(state));
-    const view = loop(leak, (t) => {
-      ctx.drawImage(base, 0, 0);
-      const k = reduce ? 0.45 : (t / 4200) % 1;
-      if (state === 'before') {
-        const out = k < 0.5;
-        const [x, y] = out ? along([[31, 23], [52, 20], [68, 20], [89, 22]], k * 2) : along([[89, 22], [68, 20], [52, 20], [31, 23]], (k - 0.5) * 2);
-        ctx.fillStyle = out ? '#3b2f2f' : B; ctx.fillRect(x, y, 2, 2);
-      } else if (k < 0.5) {
-        const [x, y] = along([[31, 23], [52, 20], [68, 20]], k * 2);
-        ctx.fillStyle = '#3b2f2f'; ctx.fillRect(x, y, 2, 2);
-      } else {
-        ctx.fillStyle = '#b5523a';
-        X.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === 'x') ctx.fillRect(73 + i, 3 + j, 1, 1); }));
-      }
-    });
-
-    const tabs = [...document.querySelectorAll('.tabs [role="tab"]')];
-    const panel = document.getElementById('leak');
-    const labels = {
-      before: 'A customer at company A asks your API for an invoice. The API returns an invoice that belongs to company B.',
-      after: 'With p.ause, the API checks the tenant before answering. The request for company B’s invoice is refused.'
-    };
-    const select = (tab, focus) => {
-      tabs.forEach((t) => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
-      state = tab.dataset.state;
-      base = toCanvas(120, 40, leakGrid(state));
-      leak.setAttribute('aria-label', labels[state]);
-      panel.setAttribute('aria-labelledby', tab.id);
-      view.redraw();
-      if (focus) tab.focus();
-    };
-    tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => select(tab));
-      tab.addEventListener('keydown', (e) => {
-        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (step) { e.preventDefault(); select(tabs[(i + step + tabs.length) % tabs.length], true); }
-      });
-    });
+  /* Animate the request only while the diagram is on screen. */
+  const flows = document.querySelector('.flows');
+  if (flows && !reduce) {
+    new IntersectionObserver(([e]) => flows.classList.toggle('run', e.isIntersecting)).observe(flows);
   }
 
   /* ---------- step icons ---------- */
@@ -216,7 +186,7 @@
     fix: ['................', '...kkkkkkkk.....', '...k......kk....', '...k.gggg..kk...', '...k.........k..', '...k.gggggg..k..', '...k.........k..', '...k.gggg....k..', '...k.........k..', '...k....ggg..k..', '...k...g.....k..', '...k..g......k..', '...kkkkkkkkkkk..', '................', '................', '................'],
     approve: ['................', '......hhhh......', '.....hffffh.....', '.....ffffff.....', '......ffff......', '.....bbbbbb.....', '....bbbbbbbb....', '....bbbbbbbb....', '....bb.bb.bb....', '..kkkkkkkkkkkk..', '..k..........k..', '..k.ccccccc..k..', '..k..........k..', '..kkkkkkkkkkkk..', '................', '................']
   };
-  const PAL = { k: '#3b2f2f', w: '#f6e3c4', a: A, b: A, r: B, g: GATE, h: '#2f2622', f: '#f0c9a8', c: '#a8553f' };
+  const PAL = { k: '#3b2f2f', w: '#f6e3c4', a: A, b: A, r: B, g: OK, h: '#2f2622', f: '#f0c9a8', c: '#a8553f' };
   document.querySelectorAll('canvas.icon').forEach((cv) => {
     const g = makeGrid(16, 16);
     painter(g).sprite(0, 0, ICONS[cv.dataset.icon] || [], PAL);
