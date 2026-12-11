@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>p.ause: find, fix and prove security holes in AI-written code</title>
+<meta name="description" content="p.ause finds security holes in AI-written code, fixes them, and shows evidence the fix works. A human approves every change. First focus: cross-tenant data leaks in Python backends.">
+<meta property="og:title" content="p.ause">
+<meta property="og:description" content="Find security holes in AI-written code, fix them, and show evidence the fix works. A human approves every change.">
+<meta property="og:url" content="https://pauseand.run/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0b1b33;
+    --navy-2: #13294b;
+    --ink: #1a2333;
+    --off: #f6f3ec;
+    --off-2: #ebe6da;
+    --amber: #f2a81d;
+    --amber-dark: #b97a00;
+    --muted: #5b6475;
+    --line: #d9d3c4;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--off);
+  }
+  h1, h2, h3, .logo { font-family: "Space Grotesk", Inter, sans-serif; letter-spacing: -0.02em; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  header.top { background: var(--navy); color: var(--off); }
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .logo { font-size: 26px; font-weight: 700; text-decoration: none; }
+  .logo .dot { color: var(--amber); }
+  nav ul { list-style: none; display: flex; gap: 28px; margin: 0; padding: 0; font-size: 15px; }
+  nav ul a { text-decoration: none; opacity: 0.8; }
+  nav ul a:hover { opacity: 1; }
+
+  .hero { padding: 72px 0 96px; }
+  .tag {
+    display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--amber); border: 1px solid rgba(242,168,29,0.4); border-radius: 999px; padding: 4px 12px; margin-bottom: 28px;
+  }
+  .hero h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1.05; margin: 0 0 24px; max-width: 900px; font-weight: 700; }
+  .hero h1 em { font-style: normal; color: var(--amber); }
+  .hero p.lede { font-size: 20px; max-width: 680px; color: #c9d1de; margin: 0 0 36px; }
+  .btn {
+    display: inline-block; background: var(--amber); color: var(--navy); font-weight: 600; text-decoration: none;
+    padding: 14px 24px; border-radius: 8px; font-size: 16px;
+  }
+  .btn:hover { background: #ffbb3a; }
+  .btn.ghost { background: transparent; color: var(--off); border: 1px solid rgba(246,243,236,0.35); margin-left: 12px; }
+  .btn.ghost:hover { border-color: var(--off); }
+
+  section { padding: 88px 0; }
+  .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber-dark); margin: 0 0 12px; }
+  h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 0 0 20px; color: var(--navy); }
+  .intro { max-width: 720px; color: var(--muted); margin: 0 0 48px; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: step; }
+  .step { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 26px 22px; position: relative; }
+  .step::before {
+    counter-increment: step; content: "0" counter(step);
+    font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 14px; color: var(--amber-dark);
+    display: block; margin-bottom: 14px;
+  }
+  .step h3 { font-size: 20px; margin: 0 0 8px; color: var(--navy); }
+  .step p { margin: 0; font-size: 15px; color: var(--muted); }
+
+  .focus { background: var(--navy); color: var(--off); }
+  .focus h2 { color: var(--off); }
+  .focus .eyebrow { color: var(--amber); }
+  .focus-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
+  .focus p { color: #c9d1de; }
+  pre.code {
+    margin: 0; background: var(--navy-2); border: 1px solid rgba(246,243,236,0.12); border-radius: 12px;
+    padding: 22px; font-size: 14px; line-height: 1.6; overflow-x: auto; color: #dfe5ee;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .del { color: #ff9b8f; }
+  .add { color: #9fe0a8; }
+  .cmt { color: #8090a8; }
+
+  .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .principles h3 { font-size: 19px; margin: 0 0 8px; color: var(--navy); }
+  .principles p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .principles div { border-top: 3px solid var(--amber); padding-top: 18px; }
+
+  .partner { background: var(--off-2); }
+  .partner-box { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: start; }
+  .partner ul { margin: 0 0 28px; padding-left: 20px; color: var(--muted); }
+  .partner li { margin-bottom: 6px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px; }
+  .card h3 { margin: 0 0 8px; font-size: 20px; color: var(--navy); }
+  .card p { margin: 0 0 20px; color: var(--muted); font-size: 15px; }
+  .card .btn { color: var(--navy); }
+
+  footer { background: var(--navy); color: #9aa6b8; font-size: 14px; padding: 36px 0; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  footer .logo { font-size: 18px; color: var(--off); }
+
+  @media (max-width: 860px) {
+    .steps { grid-template-columns: 1fr 1fr; }
+    .focus-grid, .partner-box { grid-template-columns: 1fr; }
+    .principles { grid-template-columns: 1fr; }
+    nav ul { display: none; }
+  }
+  @media (max-width: 520px) {
+    .steps { grid-template-columns: 1fr; }
+    .btn.ghost { margin: 12px 0 0; }
+    section { padding: 64px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="/">p<span class="dot">.</span>ause</a>
+      <ul>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#focus">First focus</a></li>
+        <li><a href="#partner">Design partners</a></li>
+      </ul>
+    </nav>
+    <div class="hero">
+      <span class="tag">Early access · building with design partners</span>
+      <h1>Take a p.ause before AI-written code <em>leaks your customers' data</em>.</h1>
+      <p class="lede">p.ause finds security holes in AI-written code, fixes them, and shows evidence that the fix works. A human approves every change. Our first focus is cross-tenant data leaks in Python backends.</p>
+      <a class="btn" href="#partner">Become a design partner</a>
+      <a class="btn ghost" href="#how">How it works</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="how">
+    <div class="wrap">
+      <p class="eyebrow">How it works</p>
+      <h2>From finding to a reviewed pull request</h2>
+      <p class="intro">p.ause runs on the GitHub repositories you choose. It never merges anything on its own: every fix arrives as a draft pull request with the evidence attached, and your team decides.</p>
+      <div class="steps">
+        <div class="step">
+          <h3>Find</h3>
+          <p>Scan the repositories you connect for likely authorization and tenant-isolation defects, starting with new changes.</p>
+        </div>
+        <div class="step">
+          <h3>Fix</h3>
+          <p>Propose the smallest patch that closes the hole, without rewriting code around it.</p>
+        </div>
+        <div class="step">
+          <h3>Check</h3>
+          <p>Test the fix against security rules your team has reviewed and frozen, so the patch can't quietly change what "safe" means.</p>
+        </div>
+        <div class="step">
+          <h3>You approve</h3>
+          <p>Get a draft PR that says exactly what was checked and how strongly, from "tested" to "inconclusive". A human merges.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="focus" class="focus">
+    <div class="wrap focus-grid">
+      <div>
+        <p class="eyebrow">First focus</p>
+        <h2>Cross-tenant data leaks</h2>
+        <p>In a multi-tenant product, one missing check can let customer A read customer B's records. AI coding tools write this kind of code fast, and the bug looks fine in review because nothing is broken for the person testing it.</p>
+        <p>We start where the damage is highest and the rules are clearest: authorization and tenant isolation in Python backends, such as fintech and B2B SaaS.</p>
+      </div>
+<pre class="code"><span class="cmt"># invoices/api.py</span>
+def get_invoice(user, invoice_id):
+<span class="del">-    return Invoice.get(id=invoice_id)</span>
+<span class="add">+    return Invoice.get(id=invoice_id,
++                       tenant_id=user.tenant_id)</span>
+
+<span class="cmt"># evidence: TESTED
+# rule: a user only reads their own tenant's rows
+# status: draft PR, waiting for human review</span></pre>
+    </div>
+  </section>
+
+  <section id="principles">
+    <div class="wrap">
+      <p class="eyebrow">How we work</p>
+      <h2>Honest about what is proven</h2>
+      <p class="intro">Security tools that promise everything are hard to trust. We would rather tell you exactly what we checked.</p>
+      <div class="principles">
+        <div>
+          <h3>A human merges</h3>
+          <p>p.ause opens draft pull requests. It has no permission to merge, and it never will by default.</p>
+        </div>
+        <div>
+          <h3>Evidence, labelled</h3>
+          <p>Every finding says how strong its evidence is: candidate, reproduced, tested, bounded-checked or inconclusive. No blanket "secure" stamps.</p>
+        </div>
+        <div>
+          <h3>Your code stays scoped</h3>
+          <p>Only repositories you authorize, with the data permissions you choose. No access to anything else.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="partner" class="partner">
+    <div class="wrap partner-box">
+      <div>
+        <p class="eyebrow">Design partners</p>
+        <h2>Help us shape p.ause</h2>
+        <p class="intro" style="margin-bottom:24px">p.ause is early. We have a working demo and are looking for a small group of teams to build the first version with. A good fit:</p>
+        <ul>
+          <li>You run a multi-tenant Python backend.</li>
+          <li>Your team ships a lot of AI-assisted code.</li>
+          <li>You would review a few draft PRs and tell us honestly what is useful and what is noise.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Become a design partner</h3>
+        <p>Tell us a little about your team and stack. We'll reply to set up a short call.</p>
+        <a class="btn" href="mailto:hello@pauseand.run?subject=p.ause%20design%20partner">hello@pauseand.run</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo">p<span class="dot" style="color:var(--amber)">.</span>ause</span>
+    <span>Early-stage and pre-release. © 2026 p.ause</span>
+  </div>
+</footer>
+
+</body>
+</html>
