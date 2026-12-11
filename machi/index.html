@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>p.ause · Ship fast. Sleep well.</title>
+<meta name="description" content="p.ause finds security holes in AI-written code, fixes them, and shows evidence the fix works. A human approves every change.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="machi.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="./">p<span>.</span>ause</a>
+    <nav aria-label="Main">
+      <a href="#why">Why now</a>
+      <a href="#leak">The problem</a>
+      <a href="#how">How it works</a>
+      <a href="#partner">Design partners</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Ship fast.<br>Sleep well.</h1>
+      <div class="hero-side">
+        <p>p.ause finds security holes in AI-written code, fixes them, and shows evidence the fix works. A human approves every change, so your team can keep its pace without losing sleep.</p>
+        <div class="actions">
+          <a class="btn" href="#partner">Become a design partner</a>
+          <a class="btn ghost" href="#how">How it works</a>
+        </div>
+      </div>
+    </section>
+
+    <figure class="scene">
+      <canvas id="street" width="160" height="64" role="img" aria-label="Pixel street at dusk: two people rest on a bench under a blossoming tree, someone walks a dog, and someone works at a cafe table"></canvas>
+      <figcaption>Early access. Our first focus is cross-tenant data leaks in Python backends.</figcaption>
+    </figure>
+
+    <section id="why" class="block">
+      <div class="block-head">
+        <div><span class="kicker">Why now</span><h2>Agents now write code. They also run attacks.</h2></div>
+        <p>The same speed that lets a small team ship in days lets an attacker probe in minutes. Review built for human pace can't keep up with either.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="num">80–90%</span><p>of a cyber-espionage campaign was run by an AI agent, with people stepping in only now and then. It was the first documented large-scale attack of its kind.</p><a href="https://www.anthropic.com/news/disrupting-AI-espionage" rel="noopener">Source: Anthropic, November 2025</a></div>
+        <div class="stat"><span class="num">45%</span><p>of AI-generated code samples introduced a security flaw, in a test of 80 coding tasks across more than 100 AI models.</p><a href="https://www.veracode.com/press-release/ai-generated-code-poses-major-security-risks-in-nearly-half-of-all-development-tasks-veracode-research-reveals/" rel="noopener">Source: Veracode, July 2025</a></div>
+      </div>
+    </section>
+
+    <section id="leak" class="block">
+      <div class="block-head">
+        <div><span class="kicker">The problem</span><h2>One missing check, and a valid request returns someone else's data.</h2></div>
+        <p>Most products keep every customer's data in one database and separate it with a tenant id. AI-written code forgets that check more often than you'd think, and nothing looks broken.</p>
+      </div>
+      <div class="toggle" role="tablist" aria-label="Show the request before or after the fix">
+        <button type="button" role="tab" aria-selected="true" data-state="before">Before the fix</button>
+        <button type="button" role="tab" aria-selected="false" data-state="after">After the fix</button>
+      </div>
+      <figure class="leak">
+        <canvas id="leakmap" width="120" height="40" role="img" aria-describedby="leak-caption"></canvas>
+        <div class="leak-labels" aria-hidden="true"><span>User at company A</span><span>Your API</span><span>Your database</span></div>
+      </figure>
+      <p class="leak-caption" id="leak-caption">The API looks up invoice #42 by id only. It belongs to company B, and company A receives it.</p>
+      <div class="legend" aria-hidden="true"><span><i class="sw a"></i>Company A's rows</span><span><i class="sw b"></i>Company B's rows</span><span><i class="sw g"></i>Tenant check added by the fix</span></div>
+    </section>
+
+    <section id="how" class="block">
+      <div class="block-head">
+        <div><span class="kicker">How it works</span><h2>From finding to a fix you can trust.</h2></div>
+        <p>p.ause runs on every change your agents open. It never merges anything on its own.</p>
+      </div>
+      <ol class="steps">
+        <li><canvas class="icon" data-icon="find" width="16" height="16" aria-hidden="true"></canvas><span class="n">01</span><h3>Find</h3><p>Reads each new change for places where one customer's data can reach another's.</p></li>
+        <li><canvas class="icon" data-icon="show" width="16" height="16" aria-hidden="true"></canvas><span class="n">02</span><h3>Show</h3><p>Reproduces the leak with synthetic data in an isolated sandbox, before touching your code.</p></li>
+        <li><canvas class="icon" data-icon="fix" width="16" height="16" aria-hidden="true"></canvas><span class="n">03</span><h3>Fix and check</h3><p>Writes the smallest patch and tests it against rules your team approved in advance.</p></li>
+        <li><canvas class="icon" data-icon="approve" width="16" height="16" aria-hidden="true"></canvas><span class="n">04</span><h3>You approve</h3><p>A draft pull request with the evidence. Someone on your team decides and merges.</p></li>
+      </ol>
+      <div class="evidence">
+        <div><span>Leak shown before the fix</span><code>reproduced</code></div>
+        <div class="on"><span>Fix passes your frozen test</span><code>tested</code></div>
+        <div><span>Other callers of the lookup</span><code>inconclusive</code></div>
+        <div><span>Merge</span><code>waiting for you</code></div>
+      </div>
+    </section>
+
+    <section class="block principles">
+      <div><h3>Built for agent speed</h3><p>Checking runs on every change, so it never becomes the bottleneck.</p></div>
+      <div><h3>Checked, not trusted</h3><p>We treat agent output as untrusted and never call code "secure". We say what was checked.</p></div>
+      <div><h3>A person signs off</h3><p>Draft pull requests only, on the repositories you choose.</p></div>
+    </section>
+
+    <section id="partner" class="block cta">
+      <p>We're early, and looking for a few teams running multi-tenant Python backends to build it with.</p>
+      <a class="btn" href="mailto:hello@pauseand.run?subject=p.ause%20design%20partner">hello@pauseand.run</a>
+    </section>
+  </main>
+
+  <footer class="foot"><span class="logo small">p<span>.</span>ause</span><span>Early-stage and pre-release. © 2026 p.ause</span></footer>
+</div>
+<script src="machi.js"></script>
+</body>
+</html>

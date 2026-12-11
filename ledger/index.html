@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>p.ause · Fast, and accounted for</title>
+<meta name="description" content="p.ause reviews the code your AI agents write, finds security holes, proposes the smallest fix and shows how it was checked. A human approves every change.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ledger.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="g top">
+    <a class="logo" href="./">p.ause</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#what">What we do</a>
+      <a href="#leak">The problem</a>
+      <a href="#how">How it works</a>
+      <a href="#principles">Principles</a>
+    </nav>
+    <a class="top-cta" href="#partner">Become a design partner</a>
+  </header>
+
+  <main>
+    <section class="g hero">
+      <div class="hero-copy">
+        <h1>Fast, and accounted for.</h1>
+        <p class="lede">p.ause reviews the code your AI agents write, finds security holes, and proposes the smallest fix. Every change arrives with a record of what was found, what was changed and how it was checked. Your team approves it.</p>
+        <div class="actions">
+          <a class="btn" href="#partner">Become a design partner</a>
+          <a class="link" href="#how">How it works →</a>
+        </div>
+      </div>
+      <div class="record" aria-label="Example record of change">
+        <div class="record-head"><span>Record of change</span><span>invoices/api.py</span></div>
+        <div class="record-row"><span>Found</span><span>An invoice can be read by any signed-in user who knows its id.</span></div>
+        <div class="record-row"><span>Shown</span><span>In a test, a user from company A read company B's invoice.</span></div>
+        <div class="record-row"><span>Changed</span><span>One line: the lookup now requires the caller's tenant.</span></div>
+        <div class="record-row"><span>Checked</span><span>The same test can no longer read across tenants. Other callers were not checked.</span></div>
+        <div class="record-row"><span>Approved</span><span class="accent">Waiting for your team</span></div>
+      </div>
+    </section>
+
+    <section id="what" class="g band">
+      <p class="label">What we do</p>
+      <div class="col3"><h3>The problem</h3><p>Agents write more of your code every week. The bugs that leak one customer's data to another look fine in review, because nothing breaks for the person testing.</p></div>
+      <div class="col3"><h3>What p.ause does</h3><p>Finds those bugs in new changes, proves they are real, and proposes a minimal fix as a draft pull request.</p></div>
+      <div class="col3"><h3>What you get</h3><p>A fix you can review in minutes, with the evidence beside it. Your team keeps shipping at the same pace.</p></div>
+    </section>
+
+    <section id="leak" class="g band">
+      <div class="side">
+        <p class="label">The problem, drawn</p>
+        <h2>Anatomy of a cross-tenant leak.</h2>
+        <p class="muted">Many products keep every customer's data in one database and separate it by a tenant id. Forget that check once, and a valid request returns someone else's data.</p>
+        <div class="toggle" role="tablist" aria-label="Show the request before or after the fix">
+          <button type="button" role="tab" aria-selected="true" data-state="before">Before the fix</button>
+          <button type="button" role="tab" aria-selected="false" data-state="after">After the fix</button>
+        </div>
+        <p class="caption" id="leak-caption">The API looks the invoice up by id only. Company A receives company B's row.</p>
+      </div>
+      <figure class="diagram" data-state="before">
+        <svg viewBox="0 0 720 400" role="img" aria-labelledby="leak-caption">
+          <g class="node"><rect x="10" y="150" width="150" height="80"></rect><text x="85" y="184">User</text><text x="85" y="206" class="sub">company A</text></g>
+          <g class="node"><rect x="260" y="130" width="170" height="120"></rect><text x="345" y="166">API</text><text x="345" y="190" class="code">get_invoice(id=42)</text><text x="345" y="226" class="sub gate-label">tenant check: none</text></g>
+          <g class="table">
+            <rect x="530" y="40" width="180" height="300" class="frame"></rect>
+            <text x="620" y="28" class="sub">invoices table</text>
+            <rect x="545" y="60" width="150" height="40" class="row-a"></rect><text x="620" y="85">A · #17</text>
+            <rect x="545" y="110" width="150" height="40" class="row-a"></rect><text x="620" y="135">A · #31</text>
+            <rect x="545" y="160" width="150" height="40" class="row-a "></rect><text x="620" y="185">A · #40</text>
+            <rect x="545" y="230" width="150" height="40" class="row-b target-b"></rect><text x="620" y="255">B · #42</text>
+            <rect x="545" y="280" width="150" height="40" class="row-b"></rect><text x="620" y="305">B · #57</text>
+          </g>
+          <path class="flow" d="M 160 190 L 260 190"></path>
+          <path class="flow leak" d="M 430 190 C 480 190, 490 250, 545 250"></path>
+                    <rect class="gate" x="424" y="150" width="12" height="80"></rect>
+          <text x="10" y="380" class="result result-before">Returned to company A: invoice B · #42</text>
+          <text x="10" y="380" class="result result-after">Returned to company A: nothing. Invoice #42 is not theirs.</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section id="evidence" class="g band">
+      <div class="side">
+        <p class="label">What lands in your repo</p>
+        <h2>One draft pull request per finding.</h2>
+        <p class="muted">It says what we found, what we changed, how strongly it was checked, and what was not checked.</p>
+      </div>
+      <div class="pr">
+        <div class="pr-head"><span>Scope invoice lookup to the caller's tenant</span><span class="tag">Draft</span></div>
+        <pre class="diff"><code><span class="d-ctx">def get_invoice(user, invoice_id):</span>
+<span class="d-del">-    return Invoice.get(id=invoice_id)</span>
+<span class="d-add">+    return Invoice.get(id=invoice_id,
++                       tenant_id=user.tenant_id)</span></code></pre>
+        <table class="ev">
+          <thead><tr><th>Check</th><th>Method</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Leak before the fix</td><td>Two-tenant test with synthetic data</td><td>Reproduced</td></tr>
+            <tr><td>Same request after the fix</td><td>Protected test, frozen outside the patch</td><td class="accent">Tested</td></tr>
+            <tr><td>Other callers of the lookup</td><td>Not analysed in this run</td><td class="muted">Inconclusive</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="how" class="band">
+      <div class="g head-row">
+        <p class="label">How it works</p>
+        <h2 class="span6">Five steps, each one written down.</h2>
+      </div>
+      <div class="steps">
+        <div class="g step-head"><span class="span3">Step</span><span class="span5">What p.ause does</span><span class="span4">What you receive</span></div>
+        <div class="g step"><span class="span3 step-name">1. Find</span><span class="span5">Reads each new change for places where one customer's data can reach another's.</span><span class="span4">A candidate finding</span></div>
+        <div class="g step"><span class="span3 step-name">2. Show</span><span class="span5">Reproduces the leak with synthetic data in an isolated sandbox, before touching your code.</span><span class="span4">A failing test you can rerun</span></div>
+        <div class="g step"><span class="span3 step-name">3. Fix</span><span class="span5">Writes the smallest patch that closes the hole and leaves the rest of the file alone.</span><span class="span4">A short, readable diff</span></div>
+        <div class="g step"><span class="span3 step-name">4. Check</span><span class="span5">Runs the patch against security rules your team approved and froze in advance.</span><span class="span4">Each result labelled by strength, including what wasn't checked</span></div>
+        <div class="g step"><span class="span3 step-name">5. Approve</span><span class="span5">Opens a draft pull request. It cannot merge on its own.</span><span class="span4 accent">Your decision</span></div>
+      </div>
+    </section>
+
+    <section id="why" class="g band">
+      <div class="side">
+        <p class="label">Why now</p>
+        <h2>Agents now write code. They also run attacks.</h2>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="num">80–90%</span><p>of a cyber-espionage campaign was run by an AI agent, with people stepping in only now and then. It was the first documented large-scale attack of its kind.</p><a href="https://www.anthropic.com/news/disrupting-AI-espionage" rel="noopener">Anthropic, November 2025</a></div>
+        <div class="stat"><span class="num">45%</span><p>of AI-generated code samples introduced a security flaw, in a test of 80 coding tasks across more than 100 AI models.</p><a href="https://www.veracode.com/press-release/ai-generated-code-poses-major-security-risks-in-nearly-half-of-all-development-tasks-veracode-research-reveals/" rel="noopener">Veracode, July 2025</a></div>
+      </div>
+    </section>
+
+    <section id="principles" class="band">
+      <div class="g head-row">
+        <p class="label">Principles</p>
+        <h2 class="span6">Speed is only useful if you can trust it.</h2>
+      </div>
+      <div class="g principles">
+        <div><h3>Precise before fast</h3><p>We would rather send one fix you can trust than ten you have to double-check.</p></div>
+        <div><h3>Evidence, not assurances</h3><p>We never call code "secure". We tell you what was checked and how.</p></div>
+        <div><h3>People decide</h3><p>p.ause proposes. A human on your team merges. Always.</p></div>
+        <div><h3>Least access</h3><p>Only the repositories you choose, with the data permissions you set.</p></div>
+      </div>
+    </section>
+
+    <section id="partner" class="g band cta">
+      <p class="label">Design partners</p>
+      <p class="cta-text">We're early. If you run a multi-tenant Python backend, help us build the first version.</p>
+      <a class="btn" href="mailto:hello@pauseand.run?subject=p.ause%20design%20partner">hello@pauseand.run</a>
+    </section>
+  </main>
+
+  <footer class="g foot">
+    <span class="logo small">p.ause</span>
+    <span class="muted">Early-stage and pre-release. © 2026 p.ause</span>
+  </footer>
+</div>
+<script src="ledger.js"></script>
+</body>
+</html>
