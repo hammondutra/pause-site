@@ -224,30 +224,53 @@
   addEventListener('resize', progress);
   progress();
 
-  /* The page's light follows the story: day, a night for the threat, dawn for the problem, day for the fix. */
-  const toneMeta = document.querySelector('meta[name="theme-color"]');
-  const toneColors = { day: '#f4ead8', dawn: '#f5e6d6', night: '#272b42' };
-  const setTone = (tone) => {
-    if (document.body.dataset.tone === tone) return;
-    document.body.dataset.tone = tone;
-    if (toneMeta) toneMeta.content = toneColors[tone] || toneColors.day;
-  };
-  const toned = [...document.querySelectorAll('main [data-tone]')];
-  const toneSpy = new IntersectionObserver(() => {
-    const mid = innerHeight * 0.5;
-    let current = 'day';
-    for (const el of toned) { const r = el.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) current = el.dataset.tone; }
-    setTone(current);
-  }, { threshold: [0, .25, .5, .75, 1], rootMargin: '-40% 0px -40% 0px' });
-  toned.forEach((el) => toneSpy.observe(el));
-
-  /* Charts draw themselves once they're on screen. */
-  document.querySelectorAll('.hbars li, .cols li').forEach((li) => li.style.setProperty('--i', [...li.parentNode.children].indexOf(li)));
-  document.querySelectorAll('.dots i').forEach((d, i, all) => d.style.setProperty('--n', [...d.parentNode.children].indexOf(d)));
-  const draw = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('drawn'); draw.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -20% 0px' });
-  document.querySelectorAll('[data-chart]').forEach((el) => draw.observe(el));
+  /* ---------- the product demo ---------- */
+  const demo = document.querySelector('.demo');
+  if (demo) {
+    const run = demo.querySelector('.demo-run');
+    const tabs = [...demo.querySelectorAll('[data-go]')];
+    const panes = [...demo.querySelectorAll('[data-pane]')];
+    let timer = 0;
+    const show = (n) => {
+      demo.dataset.step = n;
+      panes.forEach((p) => p.classList.toggle('on', +p.dataset.pane === n));
+      tabs.forEach((t) => {
+        const k = +t.dataset.go;
+        t.classList.toggle('done', k < n);
+        if (k === n) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current');
+      });
+    };
+    const stop = () => { clearTimeout(timer); timer = 0; run.disabled = false; };
+    const play = (from) => {
+      stop();
+      let n = from;
+      run.disabled = true;
+      run.textContent = 'Running…';
+      const next = () => {
+        show(n);
+        if (n >= 4) { stop(); run.textContent = 'Run again'; return; }
+        n += 1;
+        timer = setTimeout(next, reduce ? 300 : 2600);
+      };
+      next();
+    };
+    run.addEventListener('click', () => {
+      const cur = +demo.dataset.step;
+      play(cur >= 1 && cur < 4 ? cur + 1 : 1);
+    });
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      stop();
+      const n = +t.dataset.go;
+      show(n);
+      run.textContent = n >= 4 ? 'Run again' : 'Continue';
+    }));
+    show(0);
+    // Start on its own the first time the demo is mostly on screen.
+    const autoplay = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && demo.dataset.step === '0') { play(1); autoplay.disconnect(); }
+    }, { threshold: 0.6 });
+    if (!reduce) autoplay.observe(demo);
+  }
 
   const reveal = new IntersectionObserver((entries) => {
     entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } });

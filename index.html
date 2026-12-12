@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="machi.css">
 <script>document.documentElement.classList.add('js');</script>
 </head>
-<body data-tone="day">
+<body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top" id="top">
@@ -31,22 +31,23 @@
     <a class="logo" href="#main" aria-label="p.ause, back to top">p<span>.</span>ause</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="bars" aria-hidden="true"></span><span class="sr">Menu</span></button>
     <nav id="nav" aria-label="Main">
+      <a href="#demo">Product</a>
       <a href="#why">Why now</a>
-      <a href="#problem">The problem</a>
-      <a href="#how">How it works</a>
+      <a href="#pilot">Who it's for</a>
+      <a href="#faq">FAQ</a>
       <a href="#contact" class="nav-cta">Talk to us</a>
     </nav>
   </div>
 </header>
 
 <main id="main" class="wrap">
-  <section class="hero" data-tone="day">
+  <section class="hero">
     <h1 class="rise">Ship fast.<br>Sleep well.</h1>
     <div class="hero-side rise" style="--d:1">
       <p>Your AI agents write code faster than anyone can review it. p.ause checks every change for the mistake that lets one customer see another customer's data, fixes it, and shows the proof. Your team approves every fix.</p>
       <div class="actions">
-        <a class="btn" href="#contact">Talk to us</a>
-        <a class="btn ghost" href="#how">How it works</a>
+        <a class="btn" href="#demo">See it work</a>
+        <a class="btn ghost" href="#contact">Talk to us</a>
       </div>
     </div>
   </section>
@@ -55,83 +56,61 @@
     <canvas id="street" width="160" height="64" tabindex="0" role="img" aria-label="Pixel street with a blossoming tree, two people resting on a bench, someone walking a dog and someone working at a cafe table. Press Enter to change the time of day."></canvas>
   </figure>
 
-  <section id="why" class="block" data-tone="night">
+  <section id="demo" class="block">
     <div class="head reveal">
-      <p class="kicker">01 · Why now</p>
-      <h2>Attackers stopped waiting for the patch.</h2>
-      <p>Software now gets written by agents, and it gets attacked by them too. Finding flaws has become cheap and fast. The hard part, for everyone, is fixing them correctly before someone uses them.</p>
+      <p class="kicker">The product</p>
+      <h2>Watch p.ause check a pull request.</h2>
+      <p>Your coding agent just opened a change. Press run and follow each step, or jump to any of them.</p>
     </div>
-
-    <div class="charts">
-      <figure class="chart tte reveal" data-chart>
-        <figcaption>
-          <h3>Days between a flaw going public and the first attack</h3>
-          <p>Average time-to-exploit. Below zero means attackers usually get there before a fix exists.</p>
-        </figcaption>
-        <div class="tte-plot">
-          <ol class="hbars dv" aria-label="Average days to exploit: 63 in 2018 to 2019, 44 in 2020, 32 in 2021 to 2022, 5 in 2023, minus 7 in 2025. Companies take a median of 43 days to fully patch.">
-            <li style="--v:63"><span class="lbl">2018–19</span><span class="bar"><i></i></span><span class="val">63</span></li>
-            <li style="--v:44"><span class="lbl">2020</span><span class="bar"><i></i></span><span class="val">44</span></li>
-            <li style="--v:32"><span class="lbl">2021–22</span><span class="bar"><i></i></span><span class="val">32</span></li>
-            <li style="--v:5"><span class="lbl">2023</span><span class="bar"><i></i></span><span class="val">5</span></li>
-            <li style="--v:-7" class="hi neg"><span class="lbl">2025</span><span class="bar"><i></i></span><span class="val">-7</span></li>
-          </ol>
-          <div class="ref" aria-hidden="true"><span>Companies patch in 43 days</span></div>
+    <div class="demo reveal" data-step="0">
+      <div class="demo-bar">
+        <div class="demo-pr">
+          <span class="demo-tag">Pull request #128</span>
+          <strong>Add invoice download</strong>
+          <span class="demo-by">Opened by your coding agent</span>
         </div>
-        <p class="src"><a href="https://cloud.google.com/blog/topics/threat-intelligence/time-to-exploit-trends-2023" rel="noopener">Google Mandiant, 2018–2023</a> (2023 excludes 15 outliers) · <a href="https://www.cert.europa.eu/blog/ai-vulnerability-discovery-defenders-must-adapt" rel="noopener">M-Trends 2026 via CERT-EU</a> · patch time: <a href="https://helpnetsecurity.com/2026/05/20/verizon-2026-dbir-findings" rel="noopener">Verizon DBIR 2026</a></p>
-      </figure>
-
-      <figure class="chart reveal" data-chart style="--d:1">
-        <figcaption>
-          <h3>New publicly known vulnerabilities per year</h3>
-          <p>CVE records published</p>
-        </figcaption>
-        <ol class="cols" aria-label="CVEs published: 28,818 in 2023, 40,009 in 2024, 48,185 in 2025">
-          <li style="--v:28818"><span class="val" data-to="28818">28,818</span><span class="col"><i></i></span><span class="lbl">2023</span></li>
-          <li style="--v:40009"><span class="val" data-to="40009">40,009</span><span class="col"><i></i></span><span class="lbl">2024</span></li>
-          <li style="--v:48185" class="hi"><span class="val" data-to="48185">48,185</span><span class="col"><i></i></span><span class="lbl">2025</span></li>
-        </ol>
-        <p class="src"><a href="https://cybersecuritynews.com/40000-cves-published-in-2024/" rel="noopener">2023–24</a> and <a href="https://www.thestack.technology/cves-in-2025-analysis/" rel="noopener">2025</a> counts from Jerry Gamblin's CVE data reviews</p>
-      </figure>
-    </div>
-
-    <div class="split">
-      <figure class="chart reveal" data-chart>
-        <figcaption>
-          <h3>AI code that runs vs. AI code that's safe</h3>
-          <p>Share of AI-generated code samples that pass each check, across 150+ models</p>
-        </figcaption>
-        <ol class="hbars pct" aria-label="About 95% of AI-generated samples compile; about 55% are free of the tested security flaws">
-          <li style="--v:95"><span class="lbl">Compiles</span><span class="bar"><i></i></span><span class="val" data-to="95" data-suffix="%">95%</span></li>
-          <li style="--v:55" class="hi"><span class="lbl">Is secure</span><span class="bar"><i></i></span><span class="val" data-to="55" data-suffix="%">55%</span></li>
-        </ol>
-        <p class="note">Models have become much better at writing code that runs. Their security pass rate has stayed between 45% and 55% since 2023.</p>
-        <a class="src" href="https://www.veracode.com/blog/spring-2026-genai-code-security" rel="noopener">Veracode, Spring 2026</a>
-      </figure>
-      <div class="stat reveal" style="--d:1">
-        <span class="num" data-to="90" data-prefix="80–" data-suffix="%">80–90%</span>
-        <p>of a cyber-espionage campaign was carried out by an AI agent, with people stepping in only at a few decision points.</p>
-        <a href="https://www.anthropic.com/news/disrupting-AI-espionage" rel="noopener">Anthropic, 2025</a>
+        <button class="btn demo-run" type="button">Run p.ause</button>
       </div>
+      <div class="demo-body">
+        <pre class="code" aria-label="Sample code"><code><span class="ln">@app.get("/invoices/{invoice_id}")</span><span class="ln">def download_invoice(invoice_id, user=Depends(current_user)):</span><span class="ln l-bug">    invoice = Invoice.get(id=invoice_id)</span><span class="ln l-fix">    invoice = Invoice.get(id=invoice_id, company=user.company)</span><span class="ln">    return invoice.to_pdf()</span></code></pre>
+        <div class="demo-side">
+          <ol class="demo-steps">
+            <li><button type="button" data-go="1"><b>1</b>Find</button></li>
+            <li><button type="button" data-go="2"><b>2</b>Prove</button></li>
+            <li><button type="button" data-go="3"><b>3</b>Fix</button></li>
+            <li><button type="button" data-go="4"><b>4</b>You approve</button></li>
+          </ol>
+          <div class="demo-out" aria-live="polite">
+            <div class="pane" data-pane="0"><p>p.ause runs on every pull request your agents open. Press <strong>Run p.ause</strong> to check this one.</p></div>
+            <div class="pane" data-pane="1"><p class="lead"><span class="dot hot"></span>Possible leak on line 3</p><p>The invoice is looked up by its number alone. Any logged-in user could download any company's invoice by changing the number in the link.</p></div>
+            <div class="pane" data-pane="2"><p class="lead"><span class="dot hot"></span>Leak reproduced</p><ul class="log"><li>Sealed sandbox started with made-up data</li><li>Signed in as a user at Company A</li><li><code>GET /invoices/42</code></li><li class="bad">200 · returned Company B's invoice</li></ul></div>
+            <div class="pane" data-pane="3"><p class="lead"><span class="dot warn"></span>Smallest fix written</p><p>Look the invoice up inside the user's own company. One line changes, and it's checked against the access rules your team set.</p></div>
+            <div class="pane" data-pane="4"><p class="lead"><span class="dot ok"></span>Draft pull request ready</p><ul class="log"><li class="good">Same request now returns 404 · Not found</li><li class="good">Your existing tests pass</li><li>Evidence attached to the pull request</li><li>Waiting for your review. Only your team can merge.</li></ul></div>
+          </div>
+        </div>
+      </div>
+      <p class="demo-note">Sample walkthrough with example code.</p>
     </div>
   </section>
 
-  <section id="problem" class="block" data-tone="dawn">
+  <section id="why" class="block">
     <div class="head reveal">
-      <p class="kicker">02 · The problem</p>
-      <h2>The most common web flaw is a missing permission check.</h2>
-      <p>Most apps keep every customer's data in one database. One forgotten line, and a logged-in user can open another company's invoice. Nothing crashes, so nobody notices until a customer does.</p>
+      <p class="kicker">Why now</p>
+      <h2>Attackers move at machine speed now.</h2>
+      <p>Agents write more code than ever, and other agents probe it. Finding flaws got cheap. Fixing them correctly, in time, is the hard part.</p>
     </div>
-    <div class="facts">
-      <div class="owasp reveal">
-        <span class="num">#1</span>
-        <p><strong>Broken access control</strong>, meaning users can reach data they shouldn't, ranks first on the 2025 OWASP Top 10, the industry's standard list of web app risks. Every app in OWASP's data set showed some form of it.</p>
-        <a href="https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/" rel="noopener">OWASP Top 10, 2025</a>
-      </div>
-      <figure class="grid100 reveal" style="--d:1" data-chart>
-        <div class="dots" role="img" aria-label="20 of 100 squares highlighted: about 1 in 5 apps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <figcaption><span class="num">1 in 5</span><p>AI-built apps on Supabase handed real customer records to anyone who asked, no login needed. 120 of 603 apps checked.</p><a href="https://buttondown.com/vibelocked/archive/vibelocked-edition-2-one-in-five-supabase-apps/" rel="noopener">Vibelocked scan, Oct 2026</a></figcaption>
-      </figure>
+    <div class="strip">
+      <div class="fact reveal"><span class="big">−7 days</span><p>Average time to exploit a newly public flaw in 2025. Attackers usually arrive before the patch does.</p><a href="https://www.cert.europa.eu/blog/ai-vulnerability-discovery-defenders-must-adapt" rel="noopener">Google M-Trends 2026, via CERT-EU</a></div>
+      <div class="fact reveal" style="--d:1"><span class="big">1 in 5</span><p>AI-built apps on Supabase handed real customer records to anyone, no login needed.</p><a href="https://buttondown.com/vibelocked/archive/vibelocked-edition-2-one-in-five-supabase-apps/" rel="noopener">Vibelocked, Oct 2026</a></div>
+      <div class="fact reveal" style="--d:2"><span class="big">#1</span><p>Broken access control, users reaching data they shouldn't, tops the 2025 OWASP list of web risks.</p><a href="https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/" rel="noopener">OWASP Top 10, 2025</a></div>
+    </div>
+  </section>
+
+  <section id="problem" class="block">
+    <div class="head reveal">
+      <p class="kicker">The problem</p>
+      <h2>One missing line, and a customer sees another company's data.</h2>
+      <p>Most apps keep every customer's data in one database. Nothing crashes when the check is missing, so nobody notices until a customer does.</p>
     </div>
     <div class="flows">
       <figure class="flow bad reveal">
@@ -157,47 +136,56 @@
     </div>
   </section>
 
-  <section id="how" class="block" data-tone="day">
+  <section id="product" class="block">
     <div class="head reveal">
-      <p class="kicker">03 · How it works</p>
-      <h2>Finding the flaw is the easy part. We prove the fix.</h2>
-      <p>p.ause runs on every change your agents open. Each fix comes with evidence that the leak is closed, and nothing merges without your team.</p>
+      <p class="kicker">What you get</p>
+      <h2>A security reviewer that keeps up with your agents.</h2>
+      <p>p.ause plugs into GitHub and works where your team already reviews code.</p>
     </div>
-    <ol class="steps">
-      <li class="reveal"><canvas class="icon" data-icon="find" width="16" height="16" aria-hidden="true"></canvas><h3>Find</h3><p>Reads each change for places where one customer's data can reach another's.</p></li>
-      <li class="reveal" style="--d:1"><canvas class="icon" data-icon="show" width="16" height="16" aria-hidden="true"></canvas><h3>Prove</h3><p>Reproduces the leak in a sealed sandbox with made-up data, before touching your code.</p></li>
-      <li class="reveal" style="--d:2"><canvas class="icon" data-icon="fix" width="16" height="16" aria-hidden="true"></canvas><h3>Fix</h3><p>Writes the smallest change that closes it, and checks it against rules your team sets.</p></li>
-      <li class="reveal" style="--d:3"><canvas class="icon" data-icon="approve" width="16" height="16" aria-hidden="true"></canvas><h3>You approve</h3><p>Opens a pull request with the evidence. Someone on your team decides and merges.</p></li>
-    </ol>
-    <div class="proof reveal">
-      <div class="dots six" role="img" aria-label="1 of 6 squares highlighted"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
-      <p><span class="num">1 in 6</span> security fixes written by AI agents passed every test and were <strong>still vulnerable</strong>. Tests alone can't show a leak is closed, so p.ause reproduces the leak first and checks that it's gone.</p>
-      <a href="https://arxiv.org/abs/2609.10548" rel="noopener">Silent failures study, 2026 (one model, Python)</a>
-    </div>
-    <figure class="pr reveal" aria-label="Example pull request opened by p.ause">
-      <div class="pr-main">
-        <figcaption><span class="tag">Draft pull request</span><span class="pr-meta">Opened by p.ause &middot; 1 file changed</span></figcaption>
-        <p class="pr-title">Check the company before returning an invoice</p>
-        <pre class="pr-diff"><code><span class="del">- invoice = Invoice.get(id=invoice_id)</span><span class="add">+ invoice = Invoice.get(id=invoice_id, company=user.company)</span></code></pre>
+    <ul class="cards">
+      <li class="reveal"><canvas class="icon" data-icon="find" width="16" height="16" aria-hidden="true"></canvas><h3>Checks every pull request</h3><p>Each change your agents open is read for places where one customer's data can reach another's.</p></li>
+      <li class="reveal" style="--d:1"><canvas class="icon" data-icon="show" width="16" height="16" aria-hidden="true"></canvas><h3>Proof before any fix</h3><p>Leaks are reproduced in a sealed sandbox with made-up data, so you only hear about real problems.</p></li>
+      <li class="reveal" style="--d:2"><canvas class="icon" data-icon="fix" width="16" height="16" aria-hidden="true"></canvas><h3>Fixes as draft pull requests</h3><p>The smallest change that closes the leak, run against your tests and the access rules you set.</p></li>
+      <li class="reveal" style="--d:3"><canvas class="icon" data-icon="approve" width="16" height="16" aria-hidden="true"></canvas><h3>Your team stays in charge</h3><p>Nothing merges on its own. Every fix says what was checked and what still needs a human eye.</p></li>
+    </ul>
+  </section>
+
+  <section id="pilot" class="block">
+    <div class="pilot">
+      <div class="reveal">
+        <p class="kicker">Who it's for</p>
+        <h2>Small teams building with AI, without a security hire.</h2>
+        <ul class="ticks">
+          <li>SaaS and fintech products where customers share one database</li>
+          <li>Teams shipping with coding agents every day</li>
+          <li>Python web apps first. Tell us your stack.</li>
+        </ul>
       </div>
-      <ul class="pr-checks">
-        <li class="ok">Leak reproduced with test data before the fix</li>
-        <li class="ok">Fix passes your existing tests</li>
-        <li class="warn">2 similar lookups couldn&rsquo;t be fully checked. Flagged for your review.</li>
-        <li class="wait">Waiting for your review. Only your team can merge.</li>
-      </ul>
-    </figure>
+      <ol class="plan reveal" style="--d:1">
+        <li><b>1</b><div><h3>Pick a repository</h3><p>You choose which code we can read. Nothing else.</p></div></li>
+        <li><b>2</b><div><h3>Agree on who can see what</h3><p>We write down your access rules with you, in plain words.</p></div></li>
+        <li><b>3</b><div><h3>Review the first fixes</h3><p>Draft pull requests arrive with evidence. You decide what merges.</p></div></li>
+      </ol>
+    </div>
   </section>
 
-  <section class="block principles" data-tone="day">
-    <div class="reveal"><h3>Built for agent speed</h3><p>Checks run on every change, so security never becomes the bottleneck.</p></div>
-    <div class="reveal" style="--d:1"><h3>We show our work</h3><p>We never call code "secure". Each fix lists what was checked and how.</p></div>
-    <div class="reveal" style="--d:2"><h3>People decide</h3><p>Only the repositories you choose, and nothing merges without your team.</p></div>
+  <section id="faq" class="block">
+    <div class="head reveal">
+      <p class="kicker">Questions</p>
+      <h2>Good to know.</h2>
+    </div>
+    <div class="faq reveal">
+      <details><summary>Does p.ause ever merge code by itself?</summary><p>Never. It opens draft pull requests. Someone on your team reviews and merges.</p></details>
+      <details><summary>Will you say our code is secure?</summary><p>No one honestly can. Each fix lists exactly what was checked, how, and what couldn't be checked, so you know where you stand.</p></details>
+      <details><summary>How is this different from a code scanner?</summary><p>A scanner stops at a warning. p.ause reproduces the problem, writes the fix, and proves the fix closes it, so your team reviews a solution with evidence.</p></details>
+      <details><summary>What happens to our code and data?</summary><p>We only read the repositories you pick. Tests run in a sealed sandbox with made-up data, never your customers' data.</p></details>
+      <details><summary>Which languages do you support?</summary><p>Python web apps first. If you use something else, tell us. It helps us decide what comes next.</p></details>
+    </div>
   </section>
 
-  <section id="contact" class="block cta reveal" data-tone="day">
+  <section id="contact" class="block cta reveal">
     <h2>Do your customers share one database?</h2>
-    <p>Then one missing check is all it takes. We work closely with a small group of teams that build with AI agents and don't have a security hire yet. Tell us about your stack.</p>
+    <p>Then one missing check is all it takes. We're working with a small group of teams right now. Tell us about your stack.</p>
     <a class="btn" href="mailto:hello@pauseand.run?subject=p.ause">hello@pauseand.run</a>
   </section>
 </main>
