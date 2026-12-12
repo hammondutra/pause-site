@@ -213,65 +213,6 @@
   }, { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('main section[id]').forEach((s) => spy.observe(s));
 
-  /* Scroll progress in the header. */
-  let ticking = false;
-  const progress = () => {
-    ticking = false;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    top.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
-  };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(progress); } }, { passive: true });
-  addEventListener('resize', progress);
-  progress();
-
-  /* ---------- the product demo ---------- */
-  const demo = document.querySelector('.demo');
-  if (demo) {
-    const run = demo.querySelector('.demo-run');
-    const tabs = [...demo.querySelectorAll('[data-go]')];
-    const panes = [...demo.querySelectorAll('[data-pane]')];
-    let timer = 0;
-    const show = (n) => {
-      demo.dataset.step = n;
-      panes.forEach((p) => p.classList.toggle('on', +p.dataset.pane === n));
-      tabs.forEach((t) => {
-        const k = +t.dataset.go;
-        t.classList.toggle('done', k < n);
-        if (k === n) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current');
-      });
-    };
-    const stop = () => { clearTimeout(timer); timer = 0; run.disabled = false; };
-    const play = (from) => {
-      stop();
-      let n = from;
-      run.disabled = true;
-      run.textContent = 'Running…';
-      const next = () => {
-        show(n);
-        if (n >= 4) { stop(); run.textContent = 'Run again'; return; }
-        n += 1;
-        timer = setTimeout(next, reduce ? 300 : 2600);
-      };
-      next();
-    };
-    run.addEventListener('click', () => {
-      const cur = +demo.dataset.step;
-      play(cur >= 1 && cur < 4 ? cur + 1 : 1);
-    });
-    tabs.forEach((t) => t.addEventListener('click', () => {
-      stop();
-      const n = +t.dataset.go;
-      show(n);
-      run.textContent = n >= 4 ? 'Run again' : 'Continue';
-    }));
-    show(0);
-    // Start on its own the first time the demo is mostly on screen.
-    const autoplay = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && demo.dataset.step === '0') { play(1); autoplay.disconnect(); }
-    }, { threshold: 0.6 });
-    if (!reduce) autoplay.observe(demo);
-  }
-
   const reveal = new IntersectionObserver((entries) => {
     entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } });
   }, { rootMargin: '0px 0px -10% 0px' });
