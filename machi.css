@@ -210,6 +210,15 @@ h2 { flex: 1 1 520px; max-width: 760px; font-weight: 600; font-size: clamp(30px,
 }
 @media (max-width: 480px) { .demo-steps button { flex-direction: column; gap: 4px; font-size: 12px; } }
 
+/* hero chips + demo picker */
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+.chips li { display: flex; align-items: center; gap: 8px; }
+.chips li::before { content: ""; width: 6px; height: 6px; background: var(--ok); }
+.picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.picker button { min-height: 40px; padding: 0 14px; border: 1px solid var(--rule); background: transparent; color: var(--soft); font: 500 14px/1 var(--sans); cursor: pointer; transition: border-color .2s, background-color .2s, color .2s; }
+.picker button:hover { border-color: var(--ink); color: var(--ink); }
+.picker button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
 /* why-now strip */
 .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); border-top: 2px solid var(--ink); }
 .fact { display: flex; flex-direction: column; gap: 10px; padding: 24px 24px 8px 0; }

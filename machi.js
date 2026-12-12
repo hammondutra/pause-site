@@ -225,12 +225,63 @@
   progress();
 
   /* ---------- the product demo ---------- */
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const CASES = [
+    {
+      pr: 'Pull request #128', title: 'Add invoice download',
+      code: ['@app.get("/invoices/{invoice_id}")', 'def download_invoice(invoice_id, user=Depends(current_user)):', null, '    return invoice.to_pdf()'],
+      bug: '    invoice = Invoice.get(id=invoice_id)',
+      fix: '    invoice = Invoice.get(id=invoice_id, company=user.company)',
+      line: 3,
+      find: "The invoice is looked up by its number alone. Any logged-in user could download any company's invoice by changing the number in the link.",
+      prove: ['GET /invoices/42', "200 · returned Company B's invoice"],
+      fixText: "Look the invoice up inside the user's own company. One line changes, and it's checked against the access rules your team set.",
+      after: 'Same request now returns 404 · Not found'
+    },
+    {
+      pr: 'Pull request #131', title: 'Add customer search',
+      code: ['@app.get("/customers")', 'def search_customers(q, user=Depends(current_user)):', null],
+      bug: '    return Customer.filter(name__contains=q)',
+      fix: '    return Customer.filter(name__contains=q, company=user.company)',
+      line: 3,
+      find: "The search runs across every company's customers. Anyone logged in could list another company's clients just by typing a name.",
+      prove: ['GET /customers?q=ana', "200 · 3 of 5 results belong to Company B"],
+      fixText: "Limit the search to the user's own company. One line changes, and every result is checked against your access rules.",
+      after: "Same search now returns only Company A's customers"
+    },
+    {
+      pr: 'Pull request #134', title: 'Let admins delete projects',
+      code: ['@app.delete("/projects/{project_id}")', 'def delete_project(project_id, user=Depends(require_admin)):', null, '    return {"deleted": project_id}'],
+      bug: '    Project.get(id=project_id).delete()',
+      fix: '    Project.get(id=project_id, company=user.company).delete()',
+      line: 3,
+      find: "Admins can delete projects, but the code never checks whose project it is. An admin at one company could delete another company's work.",
+      prove: ['DELETE /projects/7', "200 · Company B's project deleted (sandbox copy)"],
+      fixText: "Only find projects inside the admin's own company. One line changes, and it's checked against the access rules your team set.",
+      after: "Same request now returns 404 · Company B's project untouched",
+      who: 'an admin at Company A', kind: 'Unsafe delete'
+    }
+  ];
+
   const demo = document.querySelector('.demo');
   if (demo) {
     const run = demo.querySelector('.demo-run');
     const tabs = [...demo.querySelectorAll('[data-go]')];
     const panes = [...demo.querySelectorAll('[data-pane]')];
+    const picks = [...document.querySelectorAll('.picker [data-case]')];
     let timer = 0;
+    const render = (k) => {
+      const c = CASES[k];
+      demo.querySelector('.demo-tag').textContent = c.pr;
+      demo.querySelector('.demo-pr strong').textContent = c.title;
+      demo.querySelector('.code code').innerHTML = c.code.map((l) => l === null
+        ? `<span class="ln l-bug">${esc(c.bug)}</span><span class="ln l-fix">${esc(c.fix)}</span>`
+        : `<span class="ln">${esc(l)}</span>`).join('');
+      panes[1].innerHTML = `<p class="lead"><span class="dot hot"></span>${esc(c.kind || 'Possible leak')} on line ${c.line}</p><p>${esc(c.find)}</p>`;
+      panes[2].innerHTML = `<p class="lead"><span class="dot hot"></span>${c.kind ? 'Problem' : 'Leak'} reproduced</p><ul class="log"><li>Sealed sandbox started with made-up data</li><li>Signed in as ${esc(c.who || 'a user at Company A')}</li><li><code>${esc(c.prove[0])}</code></li><li class="bad">${esc(c.prove[1])}</li></ul>`;
+      panes[3].innerHTML = `<p class="lead"><span class="dot warn"></span>Smallest fix written</p><p>${esc(c.fixText)}</p>`;
+      panes[4].innerHTML = `<p class="lead"><span class="dot ok"></span>Draft pull request ready</p><ul class="log"><li class="good">${esc(c.after)}</li><li class="good">Your existing tests pass</li><li>Evidence attached to the pull request</li><li>Waiting for your review. Only your team can merge.</li></ul>`;
+    };
     const show = (n) => {
       demo.dataset.step = n;
       panes.forEach((p) => p.classList.toggle('on', +p.dataset.pane === n));
@@ -263,6 +314,13 @@
       const n = +t.dataset.go;
       show(n);
       run.textContent = n >= 4 ? 'Run again' : 'Continue';
+    }));
+    picks.forEach((b) => b.addEventListener('click', () => {
+      picks.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      stop();
+      render(+b.dataset.case);
+      show(0);
+      play(1);
     }));
     show(0);
     // Start on its own the first time the demo is mostly on screen.

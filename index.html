@@ -49,6 +49,11 @@
         <a class="btn" href="#demo">See it work</a>
         <a class="btn ghost" href="#contact">Talk to us</a>
       </div>
+      <ul class="chips" aria-label="At a glance">
+        <li>Works in GitHub</li>
+        <li>Python web apps first</li>
+        <li>Your team merges every fix</li>
+      </ul>
     </div>
   </section>
 
@@ -60,7 +65,12 @@
     <div class="head reveal">
       <p class="kicker">The product</p>
       <h2>Watch p.ause check a pull request.</h2>
-      <p>Your coding agent just opened a change. Press run and follow each step, or jump to any of them.</p>
+      <p>Pick a change your coding agent just opened, press run, and follow each step.</p>
+    </div>
+    <div class="picker reveal" role="tablist" aria-label="Pick a sample change">
+      <button type="button" role="tab" data-case="0" aria-selected="true">Invoice download</button>
+      <button type="button" role="tab" data-case="1" aria-selected="false">Customer search</button>
+      <button type="button" role="tab" data-case="2" aria-selected="false">Delete a project</button>
     </div>
     <div class="demo reveal" data-step="0">
       <div class="demo-bar">
