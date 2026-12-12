@@ -226,7 +226,7 @@
 
   /* The page's light follows the story: day, a night for the threat, dawn for the problem, day for the fix. */
   const toneMeta = document.querySelector('meta[name="theme-color"]');
-  const toneColors = { day: '#f4ead8', dawn: '#f5e6d6', night: '#1f2338' };
+  const toneColors = { day: '#f4ead8', dawn: '#f5e6d6', night: '#272b42' };
   const setTone = (tone) => {
     if (document.body.dataset.tone === tone) return;
     document.body.dataset.tone = tone;
