@@ -95,11 +95,24 @@ h2 { flex: 1 1 520px; max-width: 760px; font-weight: 600; font-size: clamp(30px,
 .cta p { font-size: 17px; color: var(--soft); }
 .foot { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; padding-block: 28px 40px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
 
-.evidence { margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.evidence div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 18px; background: var(--panel); font-size: 14px; }
-.evidence div.on { background: var(--ink); color: var(--bg); }
-.evidence code { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
-.evidence div.on code { color: #e8c98f; }
+
+/* example pull request */
+.pr { margin-top: 48px; max-width: 820px; border: 1px solid var(--rule); background: #fbf6ec; }
+.pr-head { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; border-bottom: 1px solid var(--rule); }
+.pr-state { flex: none; font: 600 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 6px 8px; border: 1px solid var(--muted); color: var(--soft); }
+.pr-title { font-weight: 600; font-size: 16px; line-height: 1.4; }
+.pr-meta { font-size: 13px; color: var(--muted); }
+.pr-diff { margin: 0; padding: 14px 20px; overflow-x: auto; font: 12.5px/1.7 var(--mono); background: var(--panel); border-bottom: 1px solid var(--rule); }
+.pr-diff span { display: block; padding-inline: 6px; white-space: pre; }
+.pr-diff .del { background: #f1d6cc; color: #7c3324; }
+.pr-diff .add { background: #dbe6cf; color: #3f5f31; }
+.pr-checks { list-style: none; margin: 0; padding: 8px 20px 12px; font-size: 15px; }
+.pr-checks li { display: flex; gap: 12px; align-items: baseline; padding: 9px 0; }
+.pr-checks li + li { border-top: 1px dashed var(--rule); }
+.pr-checks li::before { flex: none; width: 18px; text-align: center; font: 700 16px/1 var(--sans); }
+.pr-checks .ok::before { content: "\2713"; color: var(--ok); }
+.pr-checks .warn::before { content: "!"; color: var(--b); }
+.pr-checks .wait::before { content: "\25CB"; color: var(--muted); }
 
 /* request flow */
 .flows { display: grid; gap: 16px; }
