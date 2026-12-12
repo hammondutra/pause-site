@@ -213,6 +213,42 @@
   }, { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('main section[id]').forEach((s) => spy.observe(s));
 
+  /* Scroll progress in the header. */
+  let ticking = false;
+  const progress = () => {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    top.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(progress); } }, { passive: true });
+  addEventListener('resize', progress);
+  progress();
+
+  /* The page's light follows the story: day, a night for the threat, dawn for the problem, day for the fix. */
+  const toneMeta = document.querySelector('meta[name="theme-color"]');
+  const toneColors = { day: '#f4ead8', dawn: '#f5e6d6', night: '#1f2338' };
+  const setTone = (tone) => {
+    if (document.body.dataset.tone === tone) return;
+    document.body.dataset.tone = tone;
+    if (toneMeta) toneMeta.content = toneColors[tone] || toneColors.day;
+  };
+  const toned = [...document.querySelectorAll('main [data-tone]')];
+  const toneSpy = new IntersectionObserver(() => {
+    const mid = innerHeight * 0.5;
+    let current = 'day';
+    for (const el of toned) { const r = el.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) current = el.dataset.tone; }
+    setTone(current);
+  }, { threshold: [0, .25, .5, .75, 1], rootMargin: '-40% 0px -40% 0px' });
+  toned.forEach((el) => toneSpy.observe(el));
+
+  /* Charts draw themselves once they're on screen. */
+  document.querySelectorAll('.hbars li, .cols li').forEach((li) => li.style.setProperty('--i', [...li.parentNode.children].indexOf(li)));
+  document.querySelectorAll('.dots i').forEach((d, i, all) => d.style.setProperty('--n', [...d.parentNode.children].indexOf(d)));
+  const draw = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('drawn'); draw.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -20% 0px' });
+  document.querySelectorAll('[data-chart]').forEach((el) => draw.observe(el));
+
   const reveal = new IntersectionObserver((entries) => {
     entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } });
   }, { rootMargin: '0px 0px -10% 0px' });
